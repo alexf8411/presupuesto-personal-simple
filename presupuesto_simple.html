@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presupuesto Personal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .period-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e1e1;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-small {
+            width: auto;
+            padding: 8px 15px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .summary-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary-item h4 {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+
+        .summary-item .amount {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .income { color: #27ae60; }
+        .expense { color: #e74c3c; }
+        .balance { color: #3498db; }
+        .savings { color: #f39c12; }
+
+        .list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            background: #f9f9f9;
+            margin-bottom: 5px;
+            border-radius: 5px;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-description {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .item-details {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .item-amount {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .categories-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .category-tag {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .remove-category {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .alert {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .alert.danger {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Presupuesto Personal</h1>
+            <p>Gestiona tus finanzas de manera inteligente</p>
+            <div class="period-info">
+                <strong>Período actual:</strong> <span id="currentPeriod"></span>
+                <br>
+                <strong>Días restantes:</strong> <span id="daysRemaining"></span>
+            </div>
+        </div>
+
+        <div id="alerts"></div>
+
+        <div class="summary">
+            <div class="summary-item">
+                <h4>Ingresos Totales</h4>
+                <div class="amount income" id="totalIncome">$0</div>
+            </div>
+            <div class="summary-item">
+                <h4>Gastos Totales</h4>
+                <div class="amount expense" id="totalExpenses">$0</div>
+            </div>
+            <div class="summary-item">
+                <h4>Balance</h4>
+                <div class="amount balance" id="balance">$0</div>
+            </div>
+            <div class="summary-item">
+                <h4>Ahorros</h4>
+                <div class="amount savings" id="totalSavings">$0</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>📈 Agregar Ingreso</h3>
+                <form id="incomeForm">
+                    <div class="form-group">
+                        <label for="incomeDescription">Descripción:</label>
+                        <select id="incomeDescription" required>
+                            <option value="">Seleccionar categoría</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="incomeAmount">Monto:</label>
+                        <input type="number" id="incomeAmount" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="incomeDate">Fecha:</label>
+                        <input type="date" id="incomeDate" required>
+                    </div>
+                    <button type="submit">Agregar Ingreso</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>📉 Agregar Gasto</h3>
+                <form id="expenseForm">
+                    <div class="form-group">
+                        <label for="expenseDescription">Descripción:</label>
+                        <select id="expenseDescription" required>
+                            <option value="">Seleccionar categoría</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseAmount">Monto:</label>
+                        <input type="number" id="expenseAmount" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseDate">Fecha:</label>
+                        <input type="date" id="expenseDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseType">Tipo:</label>
+                        <select id="expenseType" required>
+                            <option value="variable">Variable</option>
+                            <option value="fijo">Fijo</option>
+                        </select>
+                    </div>
+                    <button type="submit">Agregar Gasto</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>⚙️ Configuración de Categorías</h3>
+                <div class="form-group">
+                    <label for="categoryType">Tipo:</label>
+                    <select id="categoryType">
+                        <option value="income">Ingresos</option>
+                        <option value="expense">Gastos</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newCategory">Nueva Categoría:</label>
+                    <input type="text" id="newCategory" placeholder="Nombre de la categoría">
+                </div>
+                <button onclick="addCategory()">Agregar Categoría</button>
+                
+                <div style="margin-top: 20px;">
+                    <h4>Categorías de Ingresos:</h4>
+                    <div class="categories-list" id="incomeCategories"></div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h4>Categorías de Gastos:</h4>
+                    <div class="categories-list" id="expenseCategories"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>📋 Ingresos del Período</h3>
+                <div class="list" id="incomeList"></div>
+            </div>
+
+            <div class="card">
+                <h3>📋 Gastos del Período</h3>
+                <div class="list" id="expenseList"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📊 Próximos Gastos Fijos</h3>
+            <div id="upcomingExpenses"></div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de la aplicación
+        let data = {
+            incomeCategories: ['Primera Quincena', 'Segunda Quincena', 'Bonos', 'Otros'],
+            expenseCategories: ['Mercado General', 'Servicios', 'Transporte', 'Entretenimiento', 'Salud', 'Educación'],
+            currentPeriod: {
+                incomes: [],
+                expenses: [],
+                startDate: null
+            },
+            history: [],
+            savings: 0
+        };
+
+        // Inicializar la aplicación
+        function init() {
+            loadData();
+            setupCurrentPeriod();
+            updateCategories();
+            updateDisplay();
+            setupEventListeners();
+            checkUpcomingExpenses();
+        }
+
+        // Configurar el período actual
+        function setupCurrentPeriod() {
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+            
+            // El período inicia el día 10 de cada mes
+            let periodStart;
+            if (today.getDate() >= 10) {
+                periodStart = new Date(currentYear, currentMonth, 10);
+            } else {
+                periodStart = new Date(currentYear, currentMonth - 1, 10);
+            }
+            
+            if (!data.currentPeriod.startDate || new Date(data.currentPeriod.startDate).getTime() !== periodStart.getTime()) {
+                // Nuevo período, mover datos actuales al historial
+                if (data.currentPeriod.startDate) {
+                    data.history.push({
+                        ...data.currentPeriod,
+                        endDate: new Date()
+                    });
+                    
+                    // Calcular ahorro del período anterior
+                    const totalIncome = data.currentPeriod.incomes.reduce((sum, item) => sum + item.amount, 0);
+                    const totalExpenses = data.currentPeriod.expenses.reduce((sum, item) => sum + item.amount, 0);
+                    const periodSavings = totalIncome - totalExpenses;
+                    
+                    if (periodSavings > 0) {
+                        data.savings += periodSavings;
+                        showAlert(`¡Período anterior completado! Se agregaron $${periodSavings.toFixed(2)} a tus ahorros.`, 'success');
+                    }
+                }
+                
+                // Resetear período actual
+                data.currentPeriod = {
+                    incomes: [],
+                    expenses: [],
+                    startDate: periodStart
+                };
+                saveData();
+            }
+            
+            updatePeriodInfo();
+        }
+
+        // Actualizar información del período
+        function updatePeriodInfo() {
+            const startDate = new Date(data.currentPeriod.startDate);
+            const endDate = new Date(startDate);
+            endDate.setMonth(endDate.getMonth() + 1);
+            endDate.setDate(9); // Termina el día 9 del siguiente mes
+            
+            const today = new Date();
+            const daysRemaining = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+            
+            document.getElementById('currentPeriod').textContent = 
+                `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`;
+            document.getElementById('daysRemaining').textContent = 
+                daysRemaining > 0 ? `${daysRemaining} días` : 'Período vencido';
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            document.getElementById('incomeForm').addEventListener('submit', addIncome);
+            document.getElementById('expenseForm').addEventListener('submit', addExpense);
+            
+            // Establecer fecha actual por defecto
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('incomeDate').value = today;
+            document.getElementById('expenseDate').value = today;
+        }
+
+        // Agregar ingreso
+        function addIncome(e) {
+            e.preventDefault();
+            
+            const description = document.getElementById('incomeDescription').value;
+            const amount = parseFloat(document.getElementById('incomeAmount').value);
+            const date = document.getElementById('incomeDate').value;
+            
+            const income = {
+                id: Date.now(),
+                description,
+                amount,
+                date,
+                type: 'income'
+            };
+            
+            data.currentPeriod.incomes.push(income);
+            saveData();
+            updateDisplay();
+            
+            // Limpiar formulario
+            document.getElementById('incomeForm').reset();
+            document.getElementById('incomeDate').value = new Date().toISOString().split('T')[0];
+            
+            showAlert('Ingreso agregado correctamente', 'success');
+        }
+
+        // Agregar gasto
+        function addExpense(e) {
+            e.preventDefault();
+            
+            const description = document.getElementById('expenseDescription').value;
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const date = document.getElementById('expenseDate').value;
+            const expenseType = document.getElementById('expenseType').value;
+            
+            const expense = {
+                id: Date.now(),
+                description,
+                amount,
+                date,
+                type: 'expense',
+                expenseType
+            };
+            
+            data.currentPeriod.expenses.push(expense);
+            saveData();
+            updateDisplay();
+            
+            // Limpiar formulario
+            document.getElementById('expenseForm').reset();
+            document.getElementById('expenseDate').value = new Date().toISOString().split('T')[0];
+            
+            showAlert('Gasto agregado correctamente', 'success');
+        }
+
+        // Agregar categoría
+        function addCategory() {
+            const type = document.getElementById('categoryType').value;
+            const category = document.getElementById('newCategory').value.trim();
+            
+            if (!category) {
+                showAlert('Por favor ingresa un nombre para la categoría', 'danger');
+                return;
+            }
+            
+            if (type === 'income') {
+                if (!data.incomeCategories.includes(category)) {
+                    data.incomeCategories.push(category);
+                } else {
+                    showAlert('Esta categoría ya existe', 'danger');
+                    return;
+                }
+            } else {
+                if (!data.expenseCategories.includes(category)) {
+                    data.expenseCategories.push(category);
+                } else {
+                    showAlert('Esta categoría ya existe', 'danger');
+                    return;
+                }
+            }
+            
+            saveData();
+            updateCategories();
+            document.getElementById('newCategory').value = '';
+            showAlert('Categoría agregada correctamente', 'success');
+        }
+
+        // Eliminar categoría
+        function removeCategory(type, category) {
+            if (type === 'income') {
+                data.incomeCategories = data.incomeCategories.filter(cat => cat !== category);
+            } else {
+                data.expenseCategories = data.expenseCategories.filter(cat => cat !== category);
+            }
+            
+            saveData();
+            updateCategories();
+            showAlert('Categoría eliminada correctamente', 'success');
+        }
+
+        // Actualizar categorías en la interfaz
+        function updateCategories() {
+            // Actualizar selectores
+            const incomeSelect = document.getElementById('incomeDescription');
+            const expenseSelect = document.getElementById('expenseDescription');
+            
+            incomeSelect.innerHTML = '<option value="">Seleccionar categoría</option>';
+            expenseSelect.innerHTML = '<option value="">Seleccionar categoría</option>';
+            
+            data.incomeCategories.forEach(category => {
+                incomeSelect.innerHTML += `<option value="${category}">${category}</option>`;
+            });
+            
+            data.expenseCategories.forEach(category => {
+                expenseSelect.innerHTML += `<option value="${category}">${category}</option>`;
+            });
+            
+            // Actualizar listas de categorías
+            const incomeCategoriesDiv = document.getElementById('incomeCategories');
+            const expenseCategoriesDiv = document.getElementById('expenseCategories');
+            
+            incomeCategoriesDiv.innerHTML = '';
+            expenseCategoriesDiv.innerHTML = '';
+            
+            data.incomeCategories.forEach(category => {
+                incomeCategoriesDiv.innerHTML += `
+                    <div class="category-tag">
+                        ${category}
+                        <button class="remove-category" onclick="removeCategory('income', '${category}')">×</button>
+                    </div>
+                `;
+            });
+            
+            data.expenseCategories.forEach(category => {
+                expenseCategoriesDiv.innerHTML += `
+                    <div class="category-tag">
+                        ${category}
+                        <button class="remove-category" onclick="removeCategory('expense', '${category}')">×</button>
+                    </div>
+                `;
+            });
+        }
+
+        // Actualizar display
+        function updateDisplay() {
+            updateSummary();
+            updateLists();
+        }
+
+        // Actualizar resumen
+        function updateSummary() {
+            const totalIncome = data.currentPeriod.incomes.reduce((sum, item) => sum + item.amount, 0);
+            const totalExpenses = data.currentPeriod.expenses.reduce((sum, item) => sum + item.amount, 0);
+            const balance = totalIncome - totalExpenses;
+            
+            document.getElementById('totalIncome').textContent = `$${totalIncome.toFixed(2)}`;
+            document.getElementById('totalExpenses').textContent = `$${totalExpenses.toFixed(2)}`;
+            document.getElementById('balance').textContent = `$${balance.toFixed(2)}`;
+            document.getElementById('totalSavings').textContent = `$${data.savings.toFixed(2)}`;
+        }
+
+        // Actualizar listas
+        function updateLists() {
+            const incomeList = document.getElementById('incomeList');
+            const expenseList = document.getElementById('expenseList');
+            
+            incomeList.innerHTML = '';
+            expenseList.innerHTML = '';
+            
+            data.currentPeriod.incomes.forEach(item => {
+                incomeList.innerHTML += `
+                    <div class="list-item">
+                        <div class="item-info">
+                            <div class="item-description">${item.description}</div>
+                            <div class="item-details">${new Date(item.date).toLocaleDateString()}</div>
+                        </div>
+                        <div class="item-amount income">$${item.amount.toFixed(2)}</div>
+                        <button class="btn-danger btn-small" onclick="removeItem('income', ${item.id})">Eliminar</button>
+                    </div>
+                `;
+            });
+            
+            data.currentPeriod.expenses.forEach(item => {
+                expenseList.innerHTML += `
+                    <div class="list-item">
+                        <div class="item-info">
+                            <div class="item-description">${item.description}</div>
+                            <div class="item-details">${new Date(item.date).toLocaleDateString()} - ${item.expenseType}</div>
+                        </div>
+                        <div class="item-amount expense">$${item.amount.toFixed(2)}</div>
+                        <button class="btn-danger btn-small" onclick="removeItem('expense', ${item.id})">Eliminar</button>
+                    </div>
+                `;
+            });
+        }
+
+        // Eliminar item
+        function removeItem(type, id) {
+            if (type === 'income') {
+                data.currentPeriod.incomes = data.currentPeriod.incomes.filter(item => item.id !== id);
+            } else {
+                data.currentPeriod.expenses = data.currentPeriod.expenses.filter(item => item.id !== id);
+            }
+            
+            saveData();
+            updateDisplay();
+            showAlert('Elemento eliminado correctamente', 'success');
+        }
+
+        // Verificar próximos gastos fijos
+        function checkUpcomingExpenses() {
+            const upcomingDiv = document.getElementById('upcomingExpenses');
+            const today = new Date();
+            const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+            
+            const upcomingExpenses = data.currentPeriod.expenses.filter(expense => {
+                const expenseDate = new Date(expense.date);
+                return expense.expenseType === 'fijo' && expenseDate >= today && expenseDate <= nextWeek;
+            });
+            
+            if (upcomingExpenses.length > 0) {
+                upcomingDiv.innerHTML = upcomingExpenses.map(expense => `
+                    <div class="alert">
+                        <strong>${expense.description}</strong> - $${expense.amount.toFixed(2)}
+                        <br>Fecha: ${new Date(expense.date).toLocaleDateString()}
+                    </div>
+                `).join('');
+            } else {
+                upcomingDiv.innerHTML = '<p>No hay gastos fijos próximos en los próximos 7 días.</p>';
+            }
+        }
+
+        // Mostrar alerta
+        function showAlert(message, type = 'info') {
+            const alertsDiv = document.getElementById('alerts');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert ${type}`;
+            alertDiv.textContent = message;
+            
+            alertsDiv.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Guardar datos en localStorage
+        function saveData() {
+            localStorage.setItem('presupuestoData', JSON.stringify(data));
+        }
+
+        // Cargar datos desde localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('presupuestoData');
+            if (savedData) {
+                data = { ...data, ...JSON.parse(savedData) };
+            }
+        }
+
+        // Inicializar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
+
